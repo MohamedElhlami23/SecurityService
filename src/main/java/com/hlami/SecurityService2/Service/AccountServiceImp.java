@@ -4,6 +4,8 @@ import com.hlami.SecurityService2.Entity.AppRole;
 import com.hlami.SecurityService2.Entity.AppUser;
 import com.hlami.SecurityService2.Repository.AppRoleRepository;
 import com.hlami.SecurityService2.Repository.AppUserRepository;
+import org.springframework.http.codec.CodecConfigurer;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,14 +14,18 @@ import java.util.List;
 public class AccountServiceImp implements AccountService {
     private final AppRoleRepository appRoleRepository;
     private final AppUserRepository appUserRepository;
-    public AccountServiceImp(AppRoleRepository appRoleRepository, AppUserRepository appUserRepository) {
+    private  final PasswordEncoder passwordEncoder;
+    public AccountServiceImp(AppRoleRepository appRoleRepository, AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
         this.appRoleRepository = appRoleRepository;
         this.appUserRepository = appUserRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-
+// la mielleur facon et de crypte le password a chaque user ajoute
     @Override
     public AppUser addNewUser(AppUser appUser) {
+        String pw= appUser.getPassword();
+        appUser.setPassword(passwordEncoder.encode(pw));
        return appUserRepository.save(appUser);
     }
 
